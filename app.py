@@ -74,7 +74,10 @@ st.sidebar.header("조건 선택")
 
 min_date = df["deadline"].min().date()  # 데이터에서 가장 이른 마감일 (.date()로 날짜만 남김)
 max_date = df["deadline"].max().date()  # 데이터에서 가장 늦은 마감일
-today = pd.Timestamp.today().normalize()  # 기준일: 오늘 (시각은 0시로 맞춤)
+# 기준일: 한국 시간(Asia/Seoul) 기준 오늘
+# - 배포 서버는 보통 UTC(한국보다 9시간 느림)라서 그냥 today()를 쓰면 새벽에 날짜가 하루 전으로 나온다
+# - now(tz=...)로 한국 시각을 구하고, normalize()로 0시로 맞춘 뒤, tz_localize(None)으로 시간대 표시를 뗀다
+today = pd.Timestamp.now(tz="Asia/Seoul").normalize().tz_localize(None)
 
 
 # 빠른 선택 버튼 이름 → (시작일, 종료일)로 바꿔 주는 함수
